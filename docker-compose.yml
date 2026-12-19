@@ -1,5 +1,5 @@
 services:
-  gateway:
+  rategate:
     build: .
     ports:
       - "8080:8080"
@@ -9,12 +9,13 @@ services:
       timeout: 5s
       retries: 5
     depends_on:
-      db:
+      postgres:
           condition: service_healthy
       redis:
           condition: service_healthy
 
-  db:
+  postgres:
+    env_file: .env
     image: postgres:16.13-alpine3.23
     environment:
       - POSTGRES_USER=admin
