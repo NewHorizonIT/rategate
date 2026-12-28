@@ -1,0 +1,50 @@
+# RateGate process configuration. Every value below is the default.
+#
+# Usage: rategate --config configs/rategate.yaml
+#
+# Any value can be overridden by an environment variable named after its path,
+# for example redis.addr -> RATEGATE_REDIS_ADDR.
+# Secrets are only read from environment variables, see .env.example.
+
+server:
+  proxy_addr: ":8080"
+  # The admin API listens on loopback only. Change this to expose it.
+  admin_addr: "127.0.0.1:8081"
+  # CIDR ranges of the load balancers in front of RateGate. X-Forwarded-For is
+  # ignored for any other peer. Rules based on client IP are only correct when
+  # this matches your infrastructure.
+  # Example: ["10.0.0.0/8"]
+  trusted_proxies: []
+  # How long to wait for in-flight requests on shutdown.
+  shutdown_timeout: 30s
+
+postgres:
+  addr: "localhost:5432"
+  user: rategate
+  database: rategate
+  # disable, allow, prefer, require, verify-ca or verify-full
+  sslmode: prefer
+
+redis:
+  addr: "localhost:6379"
+  db: 0
+  timeout: 30ms
+
+auth:
+  # Header that carries the consumer API key.
+  header: Authorization
+
+limits:
+  max_rules: 50000
+
+snapshot:
+  # How often to check Postgres for changes missed by pub/sub.
+  poll_interval: 30s
+  # Minimum time between two reloads. The first change reloads immediately; changes
+  # arriving within the interval are merged into the next reload.
+  min_reload_interval: 1s
+
+keycache:
+  # Maximum number of cached API keys.
+  capacity: 100000
+  ttl: 5m
