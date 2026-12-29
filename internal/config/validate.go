@@ -14,7 +14,10 @@ import (
 // minHMACSecretLen matches the output size of SHA-256.
 const minHMACSecretLen = 32
 
-var sslModes = []string{"disable", "allow", "prefer", "require", "verify-ca", "verify-full"}
+var (
+	logLevels = []string{"debug", "info", "warn", "error"}
+	sslModes  = []string{"disable", "allow", "prefer", "require", "verify-ca", "verify-full"}
+)
 
 // validate returns every problem in the configuration.
 func (c Config) validate() []error {
@@ -23,6 +26,10 @@ func (c Config) validate() []error {
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", name, err))
 		}
+	}
+
+	if !slices.Contains(logLevels, c.Log.Level) {
+		check("log.level", fmt.Errorf("must be one of %s", strings.Join(logLevels, ", ")))
 	}
 
 	check("server.proxy_addr", validateAddr(c.Server.ProxyAddr, false))

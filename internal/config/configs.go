@@ -18,6 +18,7 @@ import (
 // Fields tagged `yaml:"-"` are secrets: they only come from environment
 // variables, and setting them in the YAML file is an error.
 type Config struct {
+	Log      LogConfig      `yaml:"log"`
 	Server   ServerConfig   `yaml:"server"`
 	Postgres PostgresConfig `yaml:"postgres"`
 	Redis    RedisConfig    `yaml:"redis"`
@@ -26,6 +27,12 @@ type Config struct {
 	Snapshot SnapshotConfig `yaml:"snapshot"`
 	KeyCache KeyCacheConfig `yaml:"keycache"`
 	Secrets  SecretsConfig  `yaml:"-"`
+}
+
+// LogConfig configures logging.
+type LogConfig struct {
+	// Level is the lowest level that is logged: debug, info, warn or error.
+	Level string `yaml:"level"`
 }
 
 // ServerConfig configures the proxy and admin HTTP servers.
@@ -96,6 +103,7 @@ type AdminToken struct {
 // It is not valid on its own because required secrets have no default.
 func Default() Config {
 	return Config{
+		Log: LogConfig{Level: "info"},
 		Server: ServerConfig{
 			ProxyAddr:       ":8080",
 			AdminAddr:       "127.0.0.1:8081",
@@ -178,6 +186,7 @@ func (c Config) LogValue() slog.Value {
 	}
 
 	return slog.GroupValue(
+		slog.Group("log", "level", c.Log.Level),
 		slog.Group("server",
 			"proxy_addr", c.Server.ProxyAddr,
 			"admin_addr", c.Server.AdminAddr,

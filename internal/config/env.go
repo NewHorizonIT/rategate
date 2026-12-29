@@ -27,6 +27,7 @@ func applyEnv(cfg *Config) []error {
 		name string
 		set  func(string) error
 	}{
+		{"RATEGATE_LOG_LEVEL", setString(&cfg.Log.Level)},
 		{"RATEGATE_SERVER_PROXY_ADDR", setString(&cfg.Server.ProxyAddr)},
 		{"RATEGATE_SERVER_ADMIN_ADDR", setString(&cfg.Server.AdminAddr)},
 		{"RATEGATE_SERVER_TRUSTED_PROXIES", setPrefixes(&cfg.Server.TrustedProxies)},

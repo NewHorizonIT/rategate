@@ -6,6 +6,10 @@
 # for example redis.addr -> RATEGATE_REDIS_ADDR.
 # Secrets are only read from environment variables, see .env.example.
 
+log:
+  # debug, info, warn or error
+  level: info
+
 server:
   proxy_addr: ":8080"
   # The admin API listens on loopback only. Change this to expose it.

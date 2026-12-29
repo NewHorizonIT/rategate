@@ -86,6 +86,8 @@ func TestLoadDefaults(t *testing.T) {
 func TestLoadPrecedence(t *testing.T) {
 	setSecrets(t)
 	path := writeFile(t, `
+log:
+  level: warn
 server:
   proxy_addr: ":9000"
   trusted_proxies: ["10.1.2.3/8", "2001:db8::/32"]
@@ -95,6 +97,7 @@ redis:
 limits:
   max_rules: 10
 `)
+	t.Setenv("RATEGATE_LOG_LEVEL", "debug")
 	t.Setenv("RATEGATE_REDIS_ADDR", "redis-env:6379")
 	t.Setenv("RATEGATE_LIMITS_MAX_RULES", "20")
 	t.Setenv("RATEGATE_KEYCACHE_TTL", "1m")
@@ -112,6 +115,7 @@ limits:
 	}{
 		{"file over default", cfg.Server.ProxyAddr, ":9000"},
 		{"file prefixes", cfg.Server.TrustedProxies, wantPrefixes},
+		{"env log level over file", cfg.Log.Level, "debug"},
 		{"env over file", cfg.Redis.Addr, "redis-env:6379"},
 		{"env int over file", cfg.Limits.MaxRules, 20},
 		{"env over default", cfg.KeyCache.TTL, time.Minute},
@@ -156,6 +160,8 @@ func TestLoadMissingSecrets(t *testing.T) {
 func TestLoadReportsEveryError(t *testing.T) {
 	setSecrets(t)
 	path := writeFile(t, `
+log:
+  level: verbose
 server:
   trusted_proxies: [10.0.0.0/99, 10.0.0.1, "::ffff:10.0.0.0/104"]
 redis:
@@ -176,6 +182,7 @@ auth:
 		`"10.0.0.0/99"`, `"10.0.0.1"`, `"::ffff:10.0.0.0/104"`,
 		"into time.Duration",
 		"field adr not found",
+		"log.level: must be one of debug, info, warn, error",
 		"auth.header",
 		"RATEGATE_LIMITS_MAX_RULES",
 		"snapshot.min_reload_interval",
