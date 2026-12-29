@@ -1,0 +1,10 @@
+# Secrets must never reach the build context: COPY would keep them in the layer cache.
+**/.env
+**/.env.*
+**/*.env
+
+.git
+.github
+bin
+docs
+**/*.log

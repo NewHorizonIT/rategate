@@ -4,10 +4,10 @@ package main
 import (
 	"flag"
 	"fmt"
-	"log/slog"
 	"os"
 
 	"github.com/NewHorizonIT/rategate/internal/config"
+	"github.com/NewHorizonIT/rategate/internal/observability"
 )
 
 func main() {
@@ -20,6 +20,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	logger, err := observability.NewLogger(os.Stdout, cfg.Log.Level)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 	logger.Info("configuration loaded", "config", cfg)
 }
